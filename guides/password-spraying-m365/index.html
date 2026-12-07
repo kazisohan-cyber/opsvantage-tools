@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Password spraying in Microsoft 365: detect it in sign-in logs | OpsVantage Tools</title>
+<meta name="description" content="How to detect password spraying in Microsoft 365 from Entra ID sign-in logs: the error codes to filter, KQL that finds who got through, and what to do next.">
+<link rel="canonical" href="https://tools.opsvantage.net/guides/password-spraying-m365/">
+<meta name="theme-color" content="#0A0D18">
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Password spraying in Microsoft 365: detect it in sign-in logs">
+<meta property="og:description" content="How to detect password spraying in Microsoft 365 from Entra ID sign-in logs: the error codes to filter, KQL that finds who got through, and what to do next.">
+<meta property="og:url" content="https://tools.opsvantage.net/guides/password-spraying-m365/">
+<meta property="og:image" content="https://tools.opsvantage.net/assets/media/home-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tools.opsvantage.net/assets/media/home-og.jpg">
+<script src="../../assets/theme.js?v=202612072038"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/hub.css?v=202612072038">
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Password spraying in Microsoft 365: detect it in sign-in logs",
+    "description": "How to detect password spraying in Microsoft 365 from Entra ID sign-in logs: the error codes to filter, KQL that finds who got through, and what to do next.",
+    "url": "https://tools.opsvantage.net/guides/password-spraying-m365/",
+    "datePublished": "2026-12-04",
+    "dateModified": "2026-12-04",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Organization",
+      "name": "OpsVantage",
+      "url": "https://opsvantage.net/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "OpsVantage",
+      "url": "https://opsvantage.net/"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does smart lockout stop password spraying?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It slows it down. Smart lockout locks an account after a set number of failures (10 by default in the public cloud) and does not count the same wrong password twice. A spray that tries one or two passwords per user never reaches that limit, so lockout alone will not stop a patient attacker."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why do I see failed sign-ins for users who have MFA?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The password check happens before MFA. An attacker can test passwords against any account and only meets the MFA prompt when the password is right. That is why 50076 next to a spray IP is bad news, not a success story."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How is this different from brute force?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Brute force is many passwords against one account, and lockout catches it quickly. Spraying is a few passwords against many accounts, which is why you have to look across users, not at one user's history. On-premises, the same pattern shows up in Windows failed logon events."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I find the password the attacker used?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Entra ID does not log attempted passwords, by design. What you can see is which users had the right password, and that is enough to act on."
+        }
+      }
+    ]
+  }
+]
+</script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../../"><img src="../../assets/logo.png" alt="" width="28" height="28"><span>Ops<b>Vantage</b> Tools</span></a>
+    <div class="nav-right">
+      <a class="link opt" href="../../#tools">Tools</a>
+      <a class="link opt" href="../../guides/">Guides</a>
+      <a class="link opt" href="../../events/">Event IDs</a>
+      <a class="link wide" href="https://opsvantage.net/">opsvantage.net</a>
+      <button class="theme-toggle" type="button" aria-label="Toggle light or dark theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main class="wrap"><!--email_off-->
+  <article class="article">
+    <div class="tool-head">
+      <div class="crumbs"><a href="../../">Tools</a> / <a href="../">Guides</a> / M365 password spraying</div>
+      <h1>Password spraying in Microsoft 365: <em>detect it in sign-in logs</em></h1>
+      <p class="lead">How to detect password spraying in Microsoft 365 from Entra ID sign-in logs: the error codes to filter, KQL that finds who got through, and what to do next.</p>
+      <div class="meta-line">Updated 2026-12-04 · 8 min read</div>
+    </div>
+<p>Smart lockout started firing for a dozen users overnight, or a client forwarded a screenshot of failed sign-ins from countries they have never done business in. Nobody's account has the same pattern twice, and each user only failed two or three times. That shape is <strong>password spraying in Microsoft 365</strong>: one or two common passwords tried against many accounts, slowly enough to stay under the lockout threshold.</p>
+<p>The failures themselves are not the problem. The problem is the one account in the list where the password was right. This guide shows how to find the spray in Entra ID sign-in logs, and more importantly, how to find who got through.</p>
+
+<h2>What does password spraying look like in Entra ID sign-in logs?</h2>
+<p>Open the Microsoft Entra admin center, go to <strong>Monitoring &amp; health &gt; Sign-in logs</strong>, filter Status to <em>Failure</em> and widen the date range to at least 7 days. A spray rarely stands out in a one-hour view. It stands out when you sort by IP address or user agent and see the same source touching 40 different users with one or two attempts each.</p>
+<p>The signals that separate a spray from ordinary typos:</p>
+<ul>
+  <li><strong>Many users, few attempts each.</strong> A user who mistypes fails three times in a row and then succeeds. A spray fails once or twice per user and never comes back for that user that day.</li>
+  <li><strong>Usernames that do not exist.</strong> Error <code>50034</code> means the account is not in your directory. A cluster of those means the attacker built the list from guesses or a scraped employee list, like <code>j.smith@</code> when your format is <code>john.smith@</code>.</li>
+  <li><strong>Legacy or scripted clients.</strong> Client app values such as <em>Authenticated SMTP</em>, <em>Exchange ActiveSync</em> or <em>Other clients</em>, and user agents like <code>BAV2ROPC</code> or a bare HTTP library string. Real users sign in with a browser or Outlook.</li>
+  <li><strong>Regular timing.</strong> Attempts at a steady interval across the tenant, often one round per password, hours apart.</li>
+</ul>
+
+<h2>Which error codes matter?</h2>
+<p>The Error code column (<code>ResultType</code> in KQL) tells you more than the IP does. Some codes mean the attempt failed. Others mean the password was correct and something else stopped the attacker.</p>
+<div class="table-wrap"><table>
+  <tr><th>Code</th><th>Meaning</th><th>Read it as</th></tr>
+  <tr><td><code>50126</code></td><td>Invalid username or password</td><td>The bulk of a spray. Wrong guess.</td></tr>
+  <tr><td><code>50034</code></td><td>User account does not exist in the directory</td><td>Attacker is guessing account names</td></tr>
+  <tr><td><code>50053</code></td><td>Account locked (smart lockout), or sign-in from a blocked IP</td><td>The spray hit the threshold for this user</td></tr>
+  <tr><td><code>50057</code></td><td>Account disabled</td><td>A leaver's account is on their list</td></tr>
+  <tr><td><code>50076</code> / <code>50074</code></td><td>Strong authentication (MFA) required</td><td><strong>Password was correct</strong>. MFA stopped them.</td></tr>
+  <tr><td><code>500121</code></td><td>Strong authentication failed</td><td><strong>Password was correct</strong>. They tried MFA.</td></tr>
+  <tr><td><code>53003</code></td><td>Blocked by Conditional Access</td><td><strong>Password was correct</strong>. A policy stopped them.</td></tr>
+  <tr><td><code>0</code></td><td>Success</td><td>Compromised account. Start incident response.</td></tr>
+</table></div>
+<p>This is where people go wrong. They see <code>50076</code> next to a spray IP, read "failure", and close the ticket because MFA held. But that user's password is now known to the attacker, and the attacker will try it against anything that does not enforce MFA: legacy protocols, a VPN, a third-party app with its own login. Treat every one of those as a password reset.</p>
+<div class="callout"><p><strong>Rule of thumb:</strong> after a spray, the list you act on is not the 400 failures. It is the handful of users with <code>0</code>, <code>50074</code>, <code>50076</code>, <code>500121</code> or <code>53003</code> from the same sources.</p></div>
+
+<h2>How do I detect password spraying in Microsoft 365 with KQL?</h2>
+<p>If the tenant sends sign-in logs to Sentinel or a Log Analytics workspace, this query finds sources that failed against many distinct users. Start with a threshold of 10 users per hour and tune it after you see your own baseline.</p>
+<pre><code>SigninLogs
+| where TimeGenerated &gt; ago(7d)
+| where ResultType in ("50126", "50034", "50053")
+| summarize Attempts = count(),
+            Users = dcount(UserPrincipalName),
+            SampleUsers = make_set(UserPrincipalName, 20),
+            UserAgents = make_set(UserAgent, 5)
+          by IPAddress, bin(TimeGenerated, 1h)
+| where Users &gt;= 10
+| order by Users desc</code></pre>
+<p>Then the query that matters, the one that finds the accounts the spray got through on:</p>
+<pre><code>let sprayIPs = SigninLogs
+| where TimeGenerated &gt; ago(7d)
+| where ResultType in ("50126", "50034")
+| summarize Users = dcount(UserPrincipalName) by IPAddress
+| where Users &gt;= 10
+| project IPAddress;
+SigninLogs
+| where TimeGenerated &gt; ago(7d)
+| where IPAddress in (sprayIPs)
+| where ResultType in ("0", "50074", "50076", "500121", "53003")
+| project TimeGenerated, UserPrincipalName, IPAddress, ResultType,
+          ResultDescription, AppDisplayName, ClientAppUsed, UserAgent
+| order by TimeGenerated asc</code></pre>
+<p>Run it against <code>AADNonInteractiveUserSignInLogs</code> as well if you collect that table. Depending on the client and protocol, some attempts land there instead of the interactive log, and a spray that only shows up in one table is easy to miss.</p>
+
+<h2>Why grouping by IP is not enough</h2>
+<p>Many sprays now come through residential proxy networks or rotating cloud IPs, so each address only tries a few users and never crosses your threshold. When the IP view looks clean but the lockouts keep coming, flip the grouping. Count distinct users failing with <code>50126</code> per hour across the whole tenant, or group by <code>UserAgent</code> instead of <code>IPAddress</code>. A tenant of 200 people that suddenly has 80 distinct users failing in the same hour is being sprayed, wherever the traffic comes from.</p>
+<p>Also widen the window. A careful attacker tries one password per round and waits hours between rounds so smart lockout never triggers. In a one-day view that looks like scattered noise. Over a week, the same user agent hitting the same user list at the same few times each day is hard to miss.</p>
+<p>If the tenant has Entra ID P2, check ID Protection's risk detections too. It has a dedicated <em>Password spray</em> detection, calculated offline, so it can show up after you have already started looking.</p>
+
+<h2>What should I do after a password spray?</h2>
+<ol>
+  <li><strong>Reset the passwords</strong> of every user from the second query, including the MFA-blocked ones.</li>
+  <li><strong>Revoke their sessions</strong> so any token already issued stops working:
+<pre><code>Connect-MgGraph -Scopes "User.ReadWrite.All"
+Revoke-MgUserSignInSession -UserId "anna.lee@contoso.com"</code></pre></li>
+  <li><strong>For any <code>0</code> success,</strong> check what the session did: new MFA methods registered, inbox rules, OAuth consents, mail sent. The audit log entry for added security info is the one attackers rely on to keep access. The <a href="../mfa-fatigue-push-bombing/">MFA fatigue guide</a> covers what to do when a user approved a prompt they should not have.</li>
+  <li><strong>Close the door the spray used.</strong> If the attempts came in over SMTP AUTH, ActiveSync or ROPC, follow <a href="../block-legacy-authentication-m365/">blocking legacy authentication in Microsoft 365</a>. Legacy protocols skip MFA, so a correct password there is a full compromise.</li>
+  <li><strong>Add a custom banned password list</strong> in Entra Password Protection with your company name, product names and city. Sprays almost always use seasonal and company-themed passwords.</li>
+</ol>
+<p>Blocking the spray IPs with a named location in Conditional Access is fine as a short-term measure, but do not count on it. The next round will come from different addresses. Password resets and MFA coverage are what end it.</p>
+
+<h2>FAQ</h2>
+<h3>Does smart lockout stop password spraying?</h3>
+<p>It slows it down. Smart lockout locks an account after a set number of failures (10 by default in the public cloud) and does not count the same wrong password twice. A spray that tries one or two passwords per user never reaches that limit, so lockout alone will not stop a patient attacker.</p>
+<h3>Why do I see failed sign-ins for users who have MFA?</h3>
+<p>The password check happens before MFA. An attacker can test passwords against any account and only meets the MFA prompt when the password is right. That is why <code>50076</code> next to a spray IP is bad news, not a success story.</p>
+<h3>How is this different from brute force?</h3>
+<p>Brute force is many passwords against one account, and lockout catches it quickly. Spraying is a few passwords against many accounts, which is why you have to look across users, not at one user's history. On-premises, the same pattern shows up in Windows failed logon events.</p>
+<h3>Can I find the password the attacker used?</h3>
+<p>No. Entra ID does not log attempted passwords, by design. What you can see is which users had the right password, and that is enough to act on.</p>
+    <div class="next">
+      <div><b>Find the spray in a sign-in export</b><p>M365 Sign-in Review flags password spraying, legacy auth, MFA fatigue and impossible travel from an Entra ID sign-in export, in your browser.</p></div>
+      <a class="btn btn-primary" href="../../m365-signins/">Open Sign-in Review</a>
+    </div>
+    <div class="next">
+      <div><b>Want the tenant checked end to end?</b><p>The Microsoft 365 Security Audit Kit has a control-by-control checklist covering MFA, Conditional Access, legacy authentication and mail security, plus an audit script. $39, one-time.</p></div>
+      <a class="btn btn-ghost" href="https://kaziarefin.gumroad.com/l/m365-security-audit-kit?utm_source=tools&amp;utm_medium=guide&amp;utm_campaign=password-spraying-m365">See the audit kit</a>
+    </div>
+    <div class="next">
+      <div><b>Residential proxy, hosting or known bad IP?</b><p>IOC Triage, our free browser extension: right-click a sign-in IP for a verdict from 15 threat-intel sources, then copy a ticket note.</p></div>
+      <a class="btn btn-ghost" href="https://chromewebstore.google.com/detail/dncgneacahomieionjkaofmfnojlkfmc?utm_source=tools.opsvantage.net&amp;utm_medium=guide&amp;utm_campaign=password-spraying-m365">Add IOC Triage to Chrome</a>
+    </div>
+  </article>
+<!--/email_off--></main>
+<footer>
+  <div class="wrap row">
+    <span>© <span id="year">2026</span> OpsVantage. Tools are provided as-is; verify findings before acting on them.</span>
+    <span><a href="../../">All tools</a> · <a href="../../guides/">Guides</a> · <a href="../../privacy/">Privacy &amp; terms</a> · <a href="../../how-it-works/">How it works</a> · <a href="../../changelog/">Changelog</a> · <a href="https://opsvantage.net/">opsvantage.net</a></span>
+  </div>
+</footer>
+<script src="../../assets/hub.js?v=202612072038"></script>
+</body>
+</html>

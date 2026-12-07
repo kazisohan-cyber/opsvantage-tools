@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Many Global Admins in Microsoft 365? Break-Glass Setup | OpsVantage Tools</title>
+<meta name="description" content="How many Global Admins a Microsoft 365 tenant needs, how to cut the list down safely, and how to set up two break-glass accounts that work in an outage.">
+<link rel="canonical" href="https://tools.opsvantage.net/guides/global-admin-best-practices/">
+<meta name="theme-color" content="#0A0D18">
+<link rel="icon" type="image/png" href="../../assets/logo.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How Many Global Admins in Microsoft 365? Break-Glass Setup">
+<meta property="og:description" content="How many Global Admins a Microsoft 365 tenant needs, how to cut the list down safely, and how to set up two break-glass accounts that work in an outage.">
+<meta property="og:url" content="https://tools.opsvantage.net/guides/global-admin-best-practices/">
+<meta property="og:image" content="https://tools.opsvantage.net/assets/media/home-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tools.opsvantage.net/assets/media/home-og.jpg">
+<script src="../../assets/theme.js?v=202612072038"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/hub.css?v=202612072038">
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "How Many Global Admins in Microsoft 365? Break-Glass Setup",
+    "description": "How many Global Admins a Microsoft 365 tenant needs, how to cut the list down safely, and how to set up two break-glass accounts that work in an outage.",
+    "url": "https://tools.opsvantage.net/guides/global-admin-best-practices/",
+    "datePublished": "2026-12-04",
+    "dateModified": "2026-12-04",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Organization",
+      "name": "OpsVantage",
+      "url": "https://opsvantage.net/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "OpsVantage",
+      "url": "https://opsvantage.net/"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is one Global Admin enough for a very small business?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "One named admin plus two break-glass accounts is workable, but a single person on holiday or leaving the company becomes a risk. Two named admins and two emergency accounts is a better floor, even for ten users."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does my MSP need Global Admin?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Usually not for daily work. Delegated or granular admin permissions let a provider hold narrower roles, and anything bigger can be activated temporarily. Ask which roles they actually use and compare that to what they hold."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I exclude break-glass accounts from all Conditional Access?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You can, but it leaves them protected by a password only, which is a standing target. Prefer excluding them from the policies that could lock you out and giving them a dedicated policy that requires a hardware key. Whatever you choose, document it and alert on use."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What if MFA is not enforced on my admins yet?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Fix that first, before trimming the list. A smaller group of unprotected admins is still easy to attack. The legacy authentication guide is a good next step, since legacy protocols skip MFA entirely."
+        }
+      }
+    ]
+  }
+]
+</script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../../"><img src="../../assets/logo.png" alt="" width="28" height="28"><span>Ops<b>Vantage</b> Tools</span></a>
+    <div class="nav-right">
+      <a class="link opt" href="../../#tools">Tools</a>
+      <a class="link opt" href="../../guides/">Guides</a>
+      <a class="link opt" href="../../events/">Event IDs</a>
+      <a class="link wide" href="https://opsvantage.net/">opsvantage.net</a>
+      <button class="theme-toggle" type="button" aria-label="Toggle light or dark theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main class="wrap"><!--email_off-->
+  <article class="article">
+    <div class="tool-head">
+      <div class="crumbs"><a href="../../">Tools</a> / <a href="../">Guides</a> / Global Admin count</div>
+      <h1>How many <em>Global Admins</em> should a Microsoft 365 tenant have?</h1>
+      <p class="lead">How many Global Admins a Microsoft 365 tenant needs, how to cut the list down safely, and how to set up two break-glass accounts that work in an outage.</p>
+      <div class="meta-line">Updated 2026-12-04 · 7 min read</div>
+    </div>
+<p>You open the Entra admin center for a new client and look at Roles and administrators. Global Administrator shows eleven people. Two have left the company, one is the MSP's old technician, and the CEO's assistant is in there "because she once needed to reset something". Nobody can say who approved any of it.</p>
+<p>So how many Global Admins should a Microsoft 365 tenant have? Microsoft's guidance is fewer than five, and for a small business the honest answer is usually two or three named people plus two emergency accounts. The number matters less than what each of those accounts can and cannot do.</p>
+
+<h2>Why is a long Global Admin list a problem?</h2>
+<p>Global Administrator can do everything, including reading mail in any mailbox, adding another admin and turning off the very policies that protect the tenant. Every holder is one phished password, one approved MFA prompt or one stolen session token away from full control.</p>
+<p>The risk is not only attackers. A Global Admin who clicks the wrong thing in a bulk operation affects every user. Most of the people on a bloated list needed one narrow task and were given the biggest role because it was the one that worked.</p>
+
+<h2>What should you use instead of Global Admin?</h2>
+<p>Match the role to the job. A few that cover most day-to-day requests:</p>
+<div class="table-wrap"><table>
+  <tr><th>Task</th><th>Role that is enough</th></tr>
+  <tr><td>Reset passwords, manage users</td><td>User Administrator or Helpdesk Administrator</td></tr>
+  <tr><td>Manage mailboxes, mail flow rules</td><td>Exchange Administrator</td></tr>
+  <tr><td>Conditional Access policies</td><td>Conditional Access Administrator</td></tr>
+  <tr><td>Read configuration, run audits</td><td>Global Reader or Security Reader</td></tr>
+  <tr><td>Billing and licences</td><td>Billing Administrator or License Administrator</td></tr>
+</table></div>
+<p>Global Reader is the underrated one. Most "I need admin access to look at settings" requests, including auditors and the person writing your security review, only need read access.</p>
+
+<h2>How do I audit who has Global Admin right now?</h2>
+<p>The portal works for a quick look, but a script gives you something to attach to the ticket. With the Microsoft Graph PowerShell module:</p>
+<pre><code>Connect-MgGraph -Scopes "RoleManagement.Read.Directory","Directory.Read.All"
+$role = Get-MgDirectoryRole -Filter "displayName eq 'Global Administrator'"
+Get-MgDirectoryRoleMember -DirectoryRoleId $role.Id |
+  ForEach-Object { $_.AdditionalProperties.userPrincipalName }</code></pre>
+<p>This lists active direct members only. Members who got the role through a group, or who are <em>eligible</em> in Privileged Identity Management, need a separate look in the Entra portal. Also watch for guests and service principals in the list; both turn up more often than you would expect.</p>
+<p>For each name ask three things: is this person still here, do they use the role weekly, and does their daily account also hold it? The last one is the common failure.</p>
+
+<h2>Should admins use their normal account?</h2>
+<p>No. Give each admin a separate cloud-only account such as <code>adm.priya@contoso.onmicrosoft.com</code> that has no mailbox and is never used for browsing or email. A phishing link opened from a daily mailbox then lands on an account with no privileges. If you have Entra ID P2, make the admin role <em>eligible</em> through PIM so it is activated for a few hours when needed instead of being permanently active.</p>
+<p>Pair this with a Conditional Access policy requiring phishing-resistant MFA for admin roles. The guide on <a href="../new-admin-account-detection/">detecting new admin accounts</a> covers how to watch for role changes after you tidy up.</p>
+
+<h2>What is a break-glass account and how many do I need?</h2>
+<p>A break-glass (emergency access) account is a Global Admin you only touch when normal admin sign-in is broken: a Conditional Access policy that locked everyone out, an MFA provider outage, or a federation problem. Microsoft recommends at least two. One account fails at the worst time, usually when someone is on leave or a device is lost.</p>
+<p>Set them up like this:</p>
+<ul>
+  <li>Cloud-only, on the <code>onmicrosoft.com</code> domain, not synced from on-premises and not tied to a person's name.</li>
+  <li>Permanent Global Administrator, not PIM-eligible, because PIM itself may be what is broken.</li>
+  <li>A long random password, split in two halves and stored by two different people, or in a physical safe.</li>
+  <li>A phishing-resistant method registered, such as a FIDO2 security key kept in the safe. Microsoft now expects MFA for admin sign-ins, so a password alone no longer works for an emergency account.</li>
+  <li>Excluded from the Conditional Access policies that could cause a lockout, but covered by their own strict policy where possible, for example allowing sign-in only with the passkey.</li>
+</ul>
+<div class="callout"><p><strong>The tip most people skip:</strong> alert on every sign-in by these accounts and test them. An unused account with a forgotten password is not a break-glass account, it is a false sense of safety. Sign in with each one twice a year, then rotate the password.</p></div>
+
+<h2>How do I alert when a break-glass account is used?</h2>
+<p>If you send Entra sign-in logs to Log Analytics or Sentinel, a scheduled query is enough. Replace the names with your own accounts:</p>
+<pre><code>SigninLogs
+| where UserPrincipalName in~ ("bg1@contoso.onmicrosoft.com","bg2@contoso.onmicrosoft.com")
+| project TimeGenerated, UserPrincipalName, IPAddress, AppDisplayName, ResultType</code></pre>
+<p>Any row at all should page someone. A break-glass account has no normal activity, so there is no baseline to tune and almost no false positives. Without Log Analytics, a basic alert rule on the audit and sign-in logs does a similar job.</p>
+
+<h2>FAQ</h2>
+<h3>Is one Global Admin enough for a very small business?</h3>
+<p>One named admin plus two break-glass accounts is workable, but a single person on holiday or leaving the company becomes a risk. Two named admins and two emergency accounts is a better floor, even for ten users.</p>
+<h3>Does my MSP need Global Admin?</h3>
+<p>Usually not for daily work. Delegated or granular admin permissions let a provider hold narrower roles, and anything bigger can be activated temporarily. Ask which roles they actually use and compare that to what they hold.</p>
+<h3>Can I exclude break-glass accounts from all Conditional Access?</h3>
+<p>You can, but it leaves them protected by a password only, which is a standing target. Prefer excluding them from the policies that could lock you out and giving them a dedicated policy that requires a hardware key. Whatever you choose, document it and alert on use.</p>
+<h3>What if MFA is not enforced on my admins yet?</h3>
+<p>Fix that first, before trimming the list. A smaller group of unprotected admins is still easy to attack. The <a href="../block-legacy-authentication-m365/">legacy authentication guide</a> is a good next step, since legacy protocols skip MFA entirely.</p>
+    <div class="next">
+      <div><b>See who holds admin roles in your tenant</b><p>M365 Posture Scanner lists admin role holders, checks MFA coverage and looks at your Conditional Access policies. Read-only, runs in your browser.</p></div>
+      <a class="btn btn-primary" href="../../m365-posture/">Open Posture Scanner</a>
+    </div>
+    <div class="next">
+      <div><b>Want the full tenant checked, not just admin roles?</b><p>The Microsoft 365 Security Audit Kit walks through admin roles, MFA, Conditional Access and mail security with ready checklists and an audit script. $39, one-time.</p></div>
+      <a class="btn btn-ghost" href="https://kaziarefin.gumroad.com/l/m365-security-audit-kit?utm_source=tools&amp;utm_medium=guide&amp;utm_campaign=global-admin-best-practices">See the audit kit</a>
+    </div>
+    <div class="next">
+      <div><b>Checking IPs, domains or hashes from an alert?</b><p>IOC Triage is a free, open-source browser extension: right-click any indicator for a verdict from 15 threat-intel sources, then copy a ready ticket note.</p></div>
+      <a class="btn btn-ghost" href="https://chromewebstore.google.com/detail/dncgneacahomieionjkaofmfnojlkfmc?utm_source=tools.opsvantage.net&amp;utm_medium=guide&amp;utm_campaign=global-admin-best-practices">Add IOC Triage to Chrome</a>
+    </div>
+  </article>
+<!--/email_off--></main>
+<footer>
+  <div class="wrap row">
+    <span>© <span id="year">2026</span> OpsVantage. Tools are provided as-is; verify findings before acting on them.</span>
+    <span><a href="../../">All tools</a> · <a href="../../guides/">Guides</a> · <a href="../../privacy/">Privacy &amp; terms</a> · <a href="../../how-it-works/">How it works</a> · <a href="../../changelog/">Changelog</a> · <a href="https://opsvantage.net/">opsvantage.net</a></span>
+  </div>
+</footer>
+<script src="../../assets/hub.js?v=202612072038"></script>
+</body>
+</html>
