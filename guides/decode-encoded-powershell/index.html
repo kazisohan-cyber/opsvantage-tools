@@ -17,11 +17,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tools.opsvantage.net/assets/media/home-og.jpg">
-<script src="../../assets/theme.js?v=202612072038"></script>
+<script src="../../assets/theme.js?v=202612081345"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/hub.css?v=202612072038">
+<link rel="stylesheet" href="../../assets/hub.css?v=202612081345">
 <script type="application/ld+json">
 [
   {
@@ -164,6 +164,12 @@ $z  = New-Object IO.Compression.GzipStream($ms, [IO.Compression.CompressionMode]
 <p>You decoded UTF-16LE as UTF-8 or ASCII. Use <code>[Text.Encoding]::Unicode</code> in PowerShell or <code>utf-16-le</code> in Python.</p>
 <h3>How do I detect encoded PowerShell automatically?</h3>
 <p>Turn on command-line logging for Event ID 4688 or deploy Sysmon, enable script block logging (4104), and alert on <code>powershell</code> with <code>-e</code>, <code>-en</code> or <code>-enc</code> followed by a long Base64 string, especially from Office or browser parents.</p>
+    <h2>Related reading</h2>
+    <ul>
+      <li><a href="../event-id-7045-new-service/">Event ID 7045: new service installed and how to spot PsExec</a></li>
+      <li><a href="../ioc-hunting-queries-kql-splunk/">How to hunt for IOCs in Microsoft Sentinel, Defender XDR and Splunk</a></li>
+      <li><a href="../../events/powershell-4104/">Event ID 4104: PowerShell script block logging</a></li>
+    </ul>
     <div class="next">
       <div><b>Decode it layer by layer, safely</b><p>The Payload Decoder peels -EncodedCommand, Base64, gzip and other layers in your browser, then lists the indicators and what the script would do. Nothing runs.</p></div>
       <a class="btn btn-primary" href="../../payload-decoder/">Open Payload Decoder</a>
@@ -180,6 +186,6 @@ $z  = New-Object IO.Compression.GzipStream($ms, [IO.Compression.CompressionMode]
     <span><a href="../../">All tools</a> · <a href="../../guides/">Guides</a> · <a href="../../privacy/">Privacy &amp; terms</a> · <a href="../../how-it-works/">How it works</a> · <a href="../../changelog/">Changelog</a> · <a href="https://opsvantage.net/">opsvantage.net</a></span>
   </div>
 </footer>
-<script src="../../assets/hub.js?v=202612072038"></script>
+<script src="../../assets/hub.js?v=202612081345"></script>
 </body>
 </html>

@@ -17,11 +17,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tools.opsvantage.net/assets/media/home-og.jpg">
-<script src="../../assets/theme.js?v=202612072038"></script>
+<script src="../../assets/theme.js?v=202612081345"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/hub.css?v=202612072038">
+<link rel="stylesheet" href="../../assets/hub.css?v=202612081345">
 <script type="application/ld+json">
 [
   {
@@ -191,6 +191,12 @@ Revoke-MgUserSignInSession -UserId "anna.lee@contoso.com"</code></pre></li>
 <p>Brute force is many passwords against one account, and lockout catches it quickly. Spraying is a few passwords against many accounts, which is why you have to look across users, not at one user's history. On-premises, the same pattern shows up in Windows failed logon events.</p>
 <h3>Can I find the password the attacker used?</h3>
 <p>No. Entra ID does not log attempted passwords, by design. What you can see is which users had the right password, and that is enough to act on.</p>
+    <h2>Related reading</h2>
+    <ul>
+      <li><a href="../block-legacy-authentication-m365/">Find and block legacy authentication in Microsoft 365</a></li>
+      <li><a href="../mfa-fatigue-push-bombing/">MFA fatigue (push bombing): detect and stop it in Entra ID</a></li>
+      <li><a href="../global-admin-best-practices/">How Many Global Admins in Microsoft 365? Break-Glass Setup</a></li>
+    </ul>
     <div class="next">
       <div><b>Find the spray in a sign-in export</b><p>M365 Sign-in Review flags password spraying, legacy auth, MFA fatigue and impossible travel from an Entra ID sign-in export, in your browser.</p></div>
       <a class="btn btn-primary" href="../../m365-signins/">Open Sign-in Review</a>
@@ -211,6 +217,6 @@ Revoke-MgUserSignInSession -UserId "anna.lee@contoso.com"</code></pre></li>
     <span><a href="../../">All tools</a> · <a href="../../guides/">Guides</a> · <a href="../../privacy/">Privacy &amp; terms</a> · <a href="../../how-it-works/">How it works</a> · <a href="../../changelog/">Changelog</a> · <a href="https://opsvantage.net/">opsvantage.net</a></span>
   </div>
 </footer>
-<script src="../../assets/hub.js?v=202612072038"></script>
+<script src="../../assets/hub.js?v=202612081345"></script>
 </body>
 </html>

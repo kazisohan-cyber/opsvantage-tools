@@ -17,11 +17,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tools.opsvantage.net/assets/media/home-og.jpg">
-<script src="../../assets/theme.js?v=202612072038"></script>
+<script src="../../assets/theme.js?v=202612081345"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/hub.css?v=202612072038">
+<link rel="stylesheet" href="../../assets/hub.css?v=202612081345">
 <script type="application/ld+json">
 [
   {
@@ -186,6 +186,12 @@ Service Start Type: demand start</code></pre>
 <p>The 7045 stays in the System log after the service is removed, which is why it is so useful against tools that clean up after themselves. Service Control Manager Event ID 7036 also records the service starting and stopping.</p>
 <h3>Should I alert on new kernel drivers?</h3>
 <p>Yes, at a lower volume threshold than services. Attackers load old, vulnerable signed drivers to switch off security tools. A new driver with an unfamiliar name, especially from a user or temp folder, should be checked against the publisher and Microsoft's vulnerable driver blocklist.</p>
+    <h2>Related reading</h2>
+    <ul>
+      <li><a href="../new-admin-account-detection/">Event ID 4720 and 4732: detect new accounts and local admins</a></li>
+      <li><a href="../event-id-1102-log-cleared/">Event ID 1102: Security log cleared, what to do next</a></li>
+      <li><a href="../decode-encoded-powershell/">How to decode and investigate encoded PowerShell commands</a></li>
+    </ul>
     <div class="next">
       <div><b>Check every new service in an export at once</b><p>Windows Event Triage flags new services, PsExec-style names, encoded PowerShell and log clearing in your exported events, in your browser.</p></div>
       <a class="btn btn-primary" href="../../event-triage/">Open Event Triage</a>
@@ -206,6 +212,6 @@ Service Start Type: demand start</code></pre>
     <span><a href="../../">All tools</a> · <a href="../../guides/">Guides</a> · <a href="../../privacy/">Privacy &amp; terms</a> · <a href="../../how-it-works/">How it works</a> · <a href="../../changelog/">Changelog</a> · <a href="https://opsvantage.net/">opsvantage.net</a></span>
   </div>
 </footer>
-<script src="../../assets/hub.js?v=202612072038"></script>
+<script src="../../assets/hub.js?v=202612081345"></script>
 </body>
 </html>

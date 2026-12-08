@@ -17,11 +17,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tools.opsvantage.net/assets/media/home-og.jpg">
-<script src="../../assets/theme.js?v=202612072038"></script>
+<script src="../../assets/theme.js?v=202612081345"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/hub.css?v=202612072038">
+<link rel="stylesheet" href="../../assets/hub.css?v=202612081345">
 <script type="application/ld+json">
 [
   {
@@ -175,6 +175,12 @@ Received: from DESKTOP-7H2K (unknown [45.88.97.11]) by mail.badsender.top (Postf
 <p>SPF checks the hidden envelope sender (Return-Path), which can be any domain the attacker controls. DMARC also requires that domain to match the visible From address. A pass on a different domain doesn't count, which is exactly the trick DMARC exists to catch.</p>
 <h3>Where's the sender's real IP address?</h3>
 <p>In the oldest <code>Received</code> line your organisation's servers added, inside the brackets after the claimed hostname. Microsoft 365 sometimes adds <code>X-Originating-IP</code> for mail sent through its own clients.</p>
+    <h2>Related reading</h2>
+    <ul>
+      <li><a href="../phishing-triage-checklist/">Phishing email triage checklist for SOC analysts</a></li>
+      <li><a href="../dmarc-none-to-reject/">DMARC from p=none to p=reject: a safe step-by-step rollout</a></li>
+      <li><a href="../decode-safe-links-proofpoint/">How to decode Microsoft Safe Links and Proofpoint URLs</a></li>
+    </ul>
     <div class="next">
       <div><b>Let the analyzer read them for you</b><p>Paste headers or drop an .eml file: authentication results, delivery path, origin IP and BEC red flags with a verdict. Nothing leaves your browser.</p></div>
       <a class="btn btn-primary" href="../../email-headers/">Open Email Header Analyzer</a>
@@ -191,6 +197,6 @@ Received: from DESKTOP-7H2K (unknown [45.88.97.11]) by mail.badsender.top (Postf
     <span><a href="../../">All tools</a> · <a href="../../guides/">Guides</a> · <a href="../../privacy/">Privacy &amp; terms</a> · <a href="../../how-it-works/">How it works</a> · <a href="../../changelog/">Changelog</a> · <a href="https://opsvantage.net/">opsvantage.net</a></span>
   </div>
 </footer>
-<script src="../../assets/hub.js?v=202612072038"></script>
+<script src="../../assets/hub.js?v=202612081345"></script>
 </body>
 </html>

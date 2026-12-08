@@ -17,11 +17,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tools.opsvantage.net/assets/media/home-og.jpg">
-<script src="../../assets/theme.js?v=202612072038"></script>
+<script src="../../assets/theme.js?v=202612081345"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/hub.css?v=202612072038">
+<link rel="stylesheet" href="../../assets/hub.css?v=202612081345">
 <script type="application/ld+json">
 [
   {
@@ -157,6 +157,12 @@
 <p>Not always. Revocation stops refresh tokens. The current access token stays valid until it expires, typically within 90 minutes, unless the resource supports Continuous Access Evaluation.</p>
 <h3>Why does the token show MFA when the account was phished?</h3>
 <p>Adversary-in-the-middle kits sit between the user and Microsoft and relay the MFA prompt, so the token correctly records that MFA happened. Phishing-resistant methods such as FIDO2 keys stop this.</p>
+    <h2>Related reading</h2>
+    <ul>
+      <li><a href="../consent-phishing-oauth-apps/">Consent phishing: find risky OAuth apps in Microsoft 365</a></li>
+      <li><a href="../m365-impossible-travel/">Microsoft 365 impossible travel alert: how to investigate and respond</a></li>
+      <li><a href="../global-admin-best-practices/">How Many Global Admins in Microsoft 365? Break-Glass Setup</a></li>
+    </ul>
     <div class="next">
       <div><b>Decode a token without sending it anywhere</b><p>The JWT Token Decoder explains every claim in your browser and flags missing MFA, privileged roles, risky scopes and abused client apps.</p></div>
       <a class="btn btn-primary" href="../../jwt-decoder/">Open JWT Decoder</a>
@@ -173,6 +179,6 @@
     <span><a href="../../">All tools</a> · <a href="../../guides/">Guides</a> · <a href="../../privacy/">Privacy &amp; terms</a> · <a href="../../how-it-works/">How it works</a> · <a href="../../changelog/">Changelog</a> · <a href="https://opsvantage.net/">opsvantage.net</a></span>
   </div>
 </footer>
-<script src="../../assets/hub.js?v=202612072038"></script>
+<script src="../../assets/hub.js?v=202612081345"></script>
 </body>
 </html>

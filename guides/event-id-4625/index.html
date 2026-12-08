@@ -17,11 +17,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tools.opsvantage.net/assets/media/home-og.jpg">
-<script src="../../assets/theme.js?v=202612072038"></script>
+<script src="../../assets/theme.js?v=202612081345"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/hub.css?v=202612072038">
+<link rel="stylesheet" href="../../assets/hub.css?v=202612081345">
 <script type="application/ld+json">
 [
   {
@@ -193,6 +193,12 @@
 <p>4625 is logged on the machine where the logon was attempted. For domain accounts, the domain controller also records the failure: 4771 for Kerberos pre-authentication, 4776 for NTLM. When you hunt for password spraying across a domain, the DC events give you the wider view.</p>
 <h3>How many failed logons should trigger an alert?</h3>
 <p>A sensible starting point is 10 failures for one account within 10 minutes, or 5 different accounts failing from one source. Tune it after a week: if service accounts with stale passwords keep firing it, fix those accounts rather than raising the threshold.</p>
+    <h2>Related reading</h2>
+    <ul>
+      <li><a href="../password-spraying-m365/">Password spraying in Microsoft 365: detect it in sign-in logs</a></li>
+      <li><a href="../windows-logon-types/">Windows logon types explained (Event ID 4624): what each one means for security</a></li>
+      <li><a href="../kerberoasting-event-4769/">Kerberoasting detection with Event ID 4769</a></li>
+    </ul>
     <div class="next">
       <div><b>Paste your exported events instead of reading them one by one</b><p>Windows Event Triage flags brute force, password spraying and a success after failures automatically, in your browser.</p></div>
       <a class="btn btn-primary" href="../../event-triage/">Open Event Triage</a>
@@ -209,6 +215,6 @@
     <span><a href="../../">All tools</a> · <a href="../../guides/">Guides</a> · <a href="../../privacy/">Privacy &amp; terms</a> · <a href="../../how-it-works/">How it works</a> · <a href="../../changelog/">Changelog</a> · <a href="https://opsvantage.net/">opsvantage.net</a></span>
   </div>
 </footer>
-<script src="../../assets/hub.js?v=202612072038"></script>
+<script src="../../assets/hub.js?v=202612081345"></script>
 </body>
 </html>

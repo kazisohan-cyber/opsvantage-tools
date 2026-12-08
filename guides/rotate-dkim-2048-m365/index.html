@@ -17,11 +17,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tools.opsvantage.net/assets/media/home-og.jpg">
-<script src="../../assets/theme.js?v=202612072038"></script>
+<script src="../../assets/theme.js?v=202612081345"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/hub.css?v=202612072038">
+<link rel="stylesheet" href="../../assets/hub.css?v=202612081345">
 <script type="application/ld+json">
 [
   {
@@ -183,6 +183,12 @@ Resolve-DnsName selector2._domainkey.contoso.com -Type CNAME</code></pre>
 <p>Microsoft manages DKIM for the initial onmicrosoft.com domain, and you have no DNS for it to publish. Focus on your custom domains, which are what DMARC alignment and external scans care about.</p>
 <h3>How often should I rotate DKIM keys after this?</h3>
 <p>Once or twice a year is a common rhythm, and many security baselines ask for a scheduled rotation. In Microsoft 365 the private key never leaves Microsoft, so routine rotation is housekeeping rather than an emergency; just remember each one takes about four days to switch over.</p>
+    <h2>Related reading</h2>
+    <ul>
+      <li><a href="../dmarc-none-to-reject/">DMARC from p=none to p=reject: a safe step-by-step rollout</a></li>
+      <li><a href="../read-dmarc-aggregate-reports/">How to read DMARC aggregate (rua) reports, field by field</a></li>
+      <li><a href="../spf-too-many-dns-lookups/">SPF permerror: too many DNS lookups (the 10-lookup limit) and how to fix it</a></li>
+    </ul>
     <div class="next">
       <div><b>See the key size on both selectors</b><p>The SPF, DKIM &amp; DMARC Checker looks up selector1 and selector2 for Microsoft 365, shows each key's length and flags anything under 2048 bits.</p></div>
       <a class="btn btn-primary" href="../../dmarc-checker/">Check my DKIM</a>
@@ -203,6 +209,6 @@ Resolve-DnsName selector2._domainkey.contoso.com -Type CNAME</code></pre>
     <span><a href="../../">All tools</a> · <a href="../../guides/">Guides</a> · <a href="../../privacy/">Privacy &amp; terms</a> · <a href="../../how-it-works/">How it works</a> · <a href="../../changelog/">Changelog</a> · <a href="https://opsvantage.net/">opsvantage.net</a></span>
   </div>
 </footer>
-<script src="../../assets/hub.js?v=202612072038"></script>
+<script src="../../assets/hub.js?v=202612081345"></script>
 </body>
 </html>
